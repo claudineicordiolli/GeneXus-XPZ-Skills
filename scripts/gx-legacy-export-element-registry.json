@@ -19,6 +19,13 @@
       "typeToken": "gxlegacy/Report",
       "modernSuccessor": "Procedure",
       "successorRelation": "absorbed"
+    },
+    "Menu": {
+      "class": "orphan",
+      "materializedFolderName": "Menu",
+      "typeToken": "gxlegacy/Menu",
+      "modernSuccessor": "Menubar",
+      "successorRelation": "absorbed"
     }
   }
 }

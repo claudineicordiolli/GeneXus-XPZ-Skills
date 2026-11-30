@@ -48,9 +48,9 @@ A reconciliação por GUID (`reconcilableByGuid`) é **invariante de classe**, n
 | `modernSuccessor` | **Metadado de migração**, não identidade: o tipo moderno que absorveu ou sucedeu o conceito. **Nunca** vira o `type` do artefato materializado (o artefato órfão é representado por seu `typeToken`, não pelo sucessor). `null` quando não há sucessor. |
 | `successorRelation` | Relação com o sucessor. Enum cobre **só o corpus conhecido**: `absorbed` (o conceito foi absorvido pelo sucessor) e `none` (sem sucessor; exige `modernSuccessor: null`). Novos valores só com critério explícito e caso real. |
 
-## Inventário dos 12 elementos
+## Inventário dos 13 elementos
 
-Tabela peer-validada e **confirmada por export GeneXus 9 real** (amostra `FinGX90`, KB "Financeiro": 11 dos 12 elementos observados; só `Theme` não observado). `equivalent` (11):
+Tabela peer-validada e **confirmada por export GeneXus 9 real**. Amostra base `FinGX90` (KB "Financeiro": 11 dos 12 elementos então registrados observados; só `Theme` não observado). Amostra complementar `CobGX90` (KB "Contratos Imobiliarios", export full 2026-11-27): confirmou o conjunto anterior e acrescentou o elemento `<Menu>` (1 ocorrência, pasta Lixeira). `equivalent` (11):
 
 | Elemento GX9 | `catalogType` (moderno) |
 | --- | --- |
@@ -72,22 +72,24 @@ Nota sobre `WorkPanel`: o elemento legado `WorkPanel` mapeia para o tipo moderno
 
 Nota sobre `Menubar`: o elemento legado `<Menubar>` mapeia para o tipo moderno **`Menubar`** (GUID `28eca899-…`, pasta `Menubar`), residual em KBs convertidas / geradores Win; wiki [Menu Bar](https://docs.genexus.com/en/wiki?7610%2CMenu+Bar=) (deprecated desde GeneXus 15). Até 2026-08-12 estava classificado como `orphan` (`gxlegacy/Menubar`) sob a hipótese de “sem sucessor moderno”; evidência em export GeneXus 18 (KB `siawk603_P14web_GX18_UP15`, objetos `BbInfo`/`Bbinfo2`) reclassificou para `equivalent`, no mesmo padrão de `WorkPanel`. Distinto do `Menu` de Native Mobile e do `K2BMenu` (addon).
 
-**Migração de acervo (obrigatória se já materializou o órfão):** com a reclassificação, `Menubar/` **deixa** de ser pasta órfã pulável pelo `Build-KbIntelligenceIndex.py` (só `Report` permanece em `orphan`). XMLs ainda com `type="gxlegacy/Menubar"` sob `Menubar/` passam a ser GUID/token desconhecido → o rebuild do índice **falha** (`SystemExit` / unknown type), não mascara como órfão. Antes do rebuild: re-sync do pacote legado (materializa GUID real) ou limpeza manual desses arquivos.
+**Migração de acervo (obrigatória se já materializou o órfão):** com a reclassificação, `Menubar/` **deixa** de ser pasta órfã pulável pelo `Build-KbIntelligenceIndex.py` (órfãos atuais: `Report` e `Menu`). XMLs ainda com `type="gxlegacy/Menubar"` sob `Menubar/` passam a ser GUID/token desconhecido → o rebuild do índice **falha** (`SystemExit` / unknown type), não mascara como órfão. Antes do rebuild: re-sync do pacote legado (materializa GUID real) ou limpeza manual desses arquivos.
 
-`orphan` (1):
+`orphan` (2):
 
 | Elemento GX9 | `materializedFolderName` | `typeToken` | `modernSuccessor` | `successorRelation` |
 | --- | --- | --- | --- | --- |
 | `Report` | `Report` | `gxlegacy/Report` | `Procedure` | `absorbed` |
+| `Menu` | `Menu` | `gxlegacy/Menu` | `Menubar` | `absorbed` |
 
 ### Descontinuação dos órfãos (prosa)
 
 - **`Report`**: o objeto Report do GeneXus clássico foi **absorvido** pela Procedure moderna (geração de saída por procedure com layout de impressão). `modernSuccessor` registra `Procedure` apenas como rastro de migração — o artefato legado continua representado por `gxlegacy/Report`, não como Procedure.
+- **`Menu`**: tag legada distinta de `<Menubar>` (e distinta do Menu de Native Mobile / `K2BMenu`). Observada na amostra `CobGX90` como objeto residual em Lixeira (`CbrMnPr`, LastUpdate 2002). Classificada como órfã com `modernSuccessor=Menubar` (`absorbed`) para não colidir com Menubars equivalentes de mesmo naming; o artefato permanece `gxlegacy/Menu`.
 
 ## Resíduos conhecidos (não bloqueiam a representação)
 
-- 11 dos 12 elementos do registro foram **confirmados por inspeção direta de um export GeneXus 9 real** (amostra `FinGX90`, KB "Financeiro", export GeneXus 9.0): tag, casing (`Menubar` em minúsculo após a primeira letra; `WorkPanel`, `DataView`, `StructureDataType`, `Procedure`, etc.) e estrutura batem com a classificação. Ajuste de tag/casing, caso algum dia divergir em outra KB GX9, é correção do registro, não mudança de classe nem de mapeamento.
-- **`Theme` é o único elemento não observado** na amostra `FinGX90` (KB de perfil desktop/Windows — 169 `WorkPanel`, sem páginas web → sem Themes). É mantido no registro por **decisão de cobertura**, não por evidência da amostra: o objeto Theme existe no GeneXus desde o 8.0 (codinome Olimar, 2003) e o GeneXus 9.0 (Yi, 2005) o suportava — fato de **documentação oficial GeneXus**, não verificado contra esta amostra nem contra o repositório. A tag/casing exata de `<Theme>` em export GX9 segue **presumida** até o motor de export legado (que já existe) materializar via sync um GX9 que a contenha; se a tag real divergir, é fail-closed de tag desconhecida no parser (correção de registro, não de motor).
+- 12 dos 13 elementos do registro foram **confirmados por inspeção direta de export GeneXus 9 real**: a amostra `FinGX90` (KB "Financeiro") cobriu o conjunto original; a amostra `CobGX90` (KB "Contratos Imobiliarios") reconfirmou as tags e acrescentou `<Menu>`. Tag, casing (`Menubar` em minúsculo após a primeira letra; `WorkPanel`, `DataView`, `StructureDataType`, `Procedure`, `Menu`, etc.) e estrutura batem com a classificação. Ajuste de tag/casing, caso algum dia divergir em outra KB GX9, é correção do registro, não mudança de classe nem de mapeamento.
+- **`Theme` é o único elemento não observado** nas amostras `FinGX90` e `CobGX90` (perfil desktop/Windows — WorkPanels, sem Themes). É mantido no registro por **decisão de cobertura**, não por evidência da amostra: o objeto Theme existe no GeneXus desde o 8.0 (codinome Olimar, 2003) e o GeneXus 9.0 (Yi, 2005) o suportava — fato de **documentação oficial GeneXus**, não verificado contra estas amostras nem contra o repositório. A tag/casing exata de `<Theme>` em export GX9 segue **presumida** até o motor de export legado (que já existe) materializar via sync um GX9 que a contenha; se a tag real divergir, é fail-closed de tag desconhecida no parser (correção de registro, não de motor).
 
 ## Detecção cross-fluxo moderno↔legado (divergência de origem `dataSource`)
 
